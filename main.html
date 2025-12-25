@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reading Adventure Game - All Levels</title>
+<style>
+  /* ===== সাধারণ স্টাইল ===== */
+  body { 
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+    background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+    text-align: center; 
+    margin: 0;
+    padding: 20px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+  }
+  
+  .container {
+    max-width: 800px;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    padding: 25px;
+    margin: 20px auto;
+    backdrop-filter: blur(10px);
+  }
+  
+  h1 {
+    color: #2c3e50;
+    margin-bottom: 25px;
+    font-size: 2rem;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+  }
+  
+  /* ===== লেভেল সিলেক্টর ===== */
+  .level-selector {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 25px;
+  }
+  
+  .level-btn {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 50px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.2);
+    color: white;
+    font-size: 0.9rem;
+    min-width: 100px;
+  }
+  
+  .level-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 0 rgba(0,0,0,0.2);
+  }
+  
+  .level-btn:active {
+    transform: translateY(1px);
+    box-shadow: 0 2px 0 rgba(0,0,0,0.2);
+  }
+  
+  .level-1 { background: #e74c3c; }
+  .level-2 { background: #3498db; }
+  .level-3 { background: #2ecc71; }
+  .level-4 { background: #f39c12; }
+  .level-5 { background: #9b59b6; }
+  .level-6 { background: #1abc9c; }
+  .level-7 { background: #d35400; }
+  .level-8 { background: #c0392b; }
+  .level-9 { background: #8e44ad; }
+  .level-10 { background: #16a085; }
+  
+  .active-level {
+    transform: scale(1.05);
+    box-shadow: 0 0 15px rgba(255,255,255,0.7), 0 4px 0 rgba(0,0,0,0.2);
+  }
+  
+  /* ===== শব্দ প্রদর্শন ===== */
+  .word { 
+    font-size: 3.5rem; 
+    margin: 25px 0; 
+    font-weight: bold;
+    min-height: 80px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  
+  .letter { 
+    font-weight:bold; 
+    animation: bounce 1s; 
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 10px;
+    margin: 0 5px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+  }
+  
+  .fix { 
+    color: #2c3e50; 
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 10px;
+    background: #f8f9fa;
+    box-shadow: 0 3px 5px rgba(0,0,0,0.1);
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+  }
+  
+  /* ===== উত্তর স্লট ===== */
+  .slot { 
+    font-size: 1.8rem; 
+    border: 3px dashed #aaa; 
+    padding: 20px; 
+    margin: 25px auto; 
+    width: 90%;
+    max-width: 300px;
+    border-radius: 15px;
+    background: #f8f9fa;
+    transition: all 0.3s;
+    min-height: 30px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.1);
+  }
+  
+  /* ===== বুদবুদ উত্তর প্যানেল ===== */
+  .bubble-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 25px;
+    min-height: 200px;
+    position: relative;
+  }
+  
+  .bubble {
+    background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.8), rgba(255,255,255,0.4));
+    border: 2px solid rgba(255,255,255,0.5);
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 
+      inset 0 -5px 10px rgba(0,0,0,0.1),
+      0 5px 15px rgba(0,0,0,0.2);
+    position: relative;
+    overflow: hidden;
+    animation: float 3s infinite ease-in-out;
+  }
+  
+  .bubble::before {
+    content: '';
+    position: absolute;
+    top: 15%;
+    left: 20%;
+    width: 20%;
+    height: 20%;
+    background: rgba(255,255,255,0.6);
+    border-radius: 50%;
+  }
+  
+  .bubble-text {
+    font-weight: bold;
+    color: #2c3e50;
+    text-shadow: 1px 1px 2px rgba(255,255,255,0.8);
+    z-index: 1;
+  }
+  
+  /* ===== বিভিন্ন সাইজের বুদবুদ ===== */
+  .size-small {
+    width: 70px;
+    height: 70px;
+    font-size: 0.9rem;
+    animation-delay: 0s;
+  }
+  
+  .size-medium {
+    width: 90px;
+    height: 90px;
+    font-size: 1.1rem;
+    animation-delay: 0.5s;
+  }
+  
+  .size-large {
+    width: 110px;
+    height: 110px;
+    font-size: 1.3rem;
+    animation-delay: 1s;
+  }
+  
+  .size-xlarge {
+    width: 130px;
+    height: 130px;
+    font-size: 1.5rem;
+    animation-delay: 1.5s;
+  }
+  
+  /* ===== সঠিক/ভুল স্টাইল ===== */
+  .correct { 
+    background: #2ecc71; 
+    color: #fff; 
+    border-color: #27ae60;
+    box-shadow: 0 4px 0 #27ae60;
+  }
+  
+  .wrong { 
+    background: #e74c3c; 
+    color: #fff; 
+    border-color: #c0392b;
+    box-shadow: 0 4px 0 #c0392b;
+  }
+  
+  /* ===== মেসেজ ===== */
+  #message {
+    font-size: 1.5rem;
+    margin: 20px 0;
+    min-height: 30px;
+    font-weight: bold;
+  }
+  
+  /* ===== প্রোগ্রেস বার ===== */
+  .progress-container {
+    width: 100%;
+    background: #e0e0e0;
+    border-radius: 10px;
+    height: 12px;
+    margin: 20px 0;
+    overflow: hidden;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.2);
+  }
+  
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #2ecc71, #3498db);
+    width: 0%;
+    transition: width 0.5s;
+    border-radius: 10px;
+  }
+  
+  /* ===== স্কোর ===== */
+  .score {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #2c3e50;
+    margin-bottom: 15px;
+    background: rgba(255,255,255,0.7);
+    padding: 8px 15px;
+    border-radius: 20px;
+    display: inline-block;
+  }
+  
+  /* ===== গল্প ও কুইজ স্টাইল ===== */
+  .story-container, .quiz-container {
+    background: #f8f9fa;
+    border-radius: 15px;
+    padding: 20px;
+    margin: 20px 0;
+    text-align: left;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+  }
+  
+  .story-title, .quiz-title {
+    color: #2c3e50;
+    border-bottom: 2px solid #3498db;
+    padding-bottom: 10px;
+    margin-top: 0;
+  }
+  
+  .story-content {
+    font-size: 1.2rem;
+    line-height: 1.6;
+    color: #34495e;
+  }
+  
+  .quiz-question {
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px dashed #bdc3c7;
+  }
+  
+  .quiz-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  
+  .quiz-option {
+    background: white;
+    border: 2px solid #bdc3c7;
+    border-radius: 10px;
+    padding: 12px 15px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  
+  .quiz-option:hover {
+    background: #ecf0f1;
+    border-color: #3498db;
+  }
+  
+  .quiz-option.correct {
+    background: #d5f4e6;
+    border-color: #2ecc71;
+  }
+  
+  .quiz-option.wrong {
+    background: #fadbd8;
+    border-color: #e74c3c;
+  }
+  
+  .nav-buttons {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 25px;
+  }
+  
+  .nav-btn {
+    padding: 12px 25px;
+    border: none;
+    border-radius: 50px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.2);
+    color: white;
+    font-size: 1rem;
+  }
+  
+  .prev-btn {
+    background: #95a5a6;
+  }
+  
+  .next-btn {
+    background: #3498db;
+  }
+  
+  .complete-btn {
+    background: #2ecc71;
+  }
+  
+  /* ===== এনিমেশন ===== */
+  @keyframes bounce {
+    0% { transform:scale(0.5); opacity:0; }
+    50% { transform:scale(1.2); opacity:1; }
+    100% { transform:scale(1); }
+  }
+  
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  
+  @keyframes burst {
+    0% { 
+      transform: scale(1);
+      opacity: 1;
+    }
+    50% {
+      transform: scale(1.2);
+      opacity: 0.7;
+    }
+    100% {
+      transform: scale(1.5);
+      opacity: 0;
+    }
+  }
+  
+  @keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+  }
+  
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-8px); }
+    75% { transform: translateX(8px); }
+  }
+  
+  .pulse {
+    animation: pulse 0.5s;
+  }
+  
+  .shake {
+    animation: shake 0.5s;
+  }
+  
+  .burst {
+    animation: burst 0.5s forwards;
+  }
+  
+  /* ===== মোবাইল রেসপন্সিভ ===== */
+  @media (max-width: 480px) {
+    .container {
+      padding: 15px;
+      margin: 10px auto;
+    }
+    
+    h1 {
+      font-size: 1.7rem;
+      margin-bottom: 20px;
+    }
+    
+    .word {
+      font-size: 2.8rem;
+      margin: 20px 0;
+    }
+    
+    .bubble-container {
+      gap: 12px;
+    }
+    
+    .size-small {
+      width: 60px;
+      height: 60px;
+      font-size: 0.8rem;
+    }
+    
+    .size-medium {
+      width: 75px;
+      height: 75px;
+      font-size: 1rem;
+    }
+    
+    .size-large {
+      width: 90px;
+      height: 90px;
+      font-size: 1.1rem;
+    }
+    
+    .size-xlarge {
+      width: 105px;
+      height: 105px;
+      font-size: 1.2rem;
+    }
+    
+    .slot {
+      font-size: 1.5rem;
+      padding: 15px;
+    }
+    
+    .level-btn {
+      padding: 8px 12px;
+      min-width: 85px;
+      font-size: 0.8rem;
+    }
+    
+    .nav-buttons {
+      flex-direction: column;
+      gap: 10px;
+    }
+  }
+  
+  /* ===== পিসি স্টাইল ===== */
+  @media (min-width: 769px) {
+    .container {
+      max-width: 850px;
+      padding: 30px;
+    }
+    
+    h1 {
+      font-size: 2.5rem;
+    }
+    
+    .word {
+      font-size: 4.5rem;
+    }
+    
+    .bubble-container {
+      gap: 20px;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Reading Adventure Game</h1>
+  
+  <div class="level-selector" id="levelSelector">
+    <button class="level-btn level-1 active-level" data-level="1">Level 1 - Short A</button>
+    <button class="level-btn level-2" data-level="2">Level 2 - Short E</button>
+    <button class="level-btn level-3" data-level="3">Level 3 - Short I</button>
+    <button class="level-btn level-4" data-level="4">Level 4 - Short O</button>
+    <button class="level-btn level-5" data-level="5">Level 5 - Short U</button>
+    <button class="level-btn level-6" data-level="6">Level 6 - Word Family</button>
+    <button class="level-btn level-7" data-level="7">Level 7 - Word Family</button>
+    <button class="level-btn level-8" data-level="8">Level 8 - Word Family</button>
+    <button class="level-btn level-9" data-level="9">Level 9 - Word Family</button>
+    <button class="level-btn level-10" data-level="10">Level 10 - Word Family</button>
+  </div>
+  
+  <div class="score">স্কোর: <span id="scoreValue">0</span>/<span id="totalWords">0</span></div>
+  
+  <div class="progress-container">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+  
+  <div id="gameContent">
+    <!-- Content will be dynamically loaded here -->
+  </div>
+  
+  <div class="nav-buttons">
+    <button class="nav-btn prev-btn" id="prevBtn" style="display:none;">পূর্ববর্তী</button>
+    <button class="nav-btn next-btn" id="nextBtn" style="display:none;">পরবর্তী</button>
+  </div>
+</div>
+
+<script>
+// ===== গেম ডেটা =====
+const gameData = {
+1: { 
+  // Level 1 - Short A
+  "color": "#e74c3c",
+  "words": [
+    {"letter":"C", "en":"cat", "correct":"ক্যাট", "pronunciation":"ক্যাট", "meaning":"বিড়াল"},
+    {"letter":"M", "en":"man", "correct":"ম্যান", "pronunciation":"ম্যান", "meaning":"মানুষ"},
+    {"letter":"P", "en":"pan", "correct":"প্যান", "pronunciation":"প্যান", "meaning":"প্যান"},
+    {"letter":"J", "en":"jam", "correct":"জ্যাম", "pronunciation":"জ্যাম", "meaning":"জ্যাম"},
+    {"letter":"B", "en":"bag", "correct":"ব্যাগ", "pronunciation":"ব্যাগ", "meaning":"ব্যাগ"},
+    {"letter":"R", "en":"rat", "correct":"র‍্যাট", "pronunciation":"র‍্যাট", "meaning":"ইঁদুর"},
+    {"letter":"S", "en":"sat", "correct":"স্যাট", "pronunciation":"স্যাট", "meaning":"বসা"},
+    {"letter":"T", "en":"tap", "correct":"ট্যাপ", "pronunciation":"ট্যাপ", "meaning":"নল"},
+    {"letter":"H", "en":"hat", "correct":"হ্যাট", "pronunciation":"হ্যাট", "meaning":"টুপি"},
+    {"letter":"L", "en":"lap", "correct":"ল্যাপ", "pronunciation":"ল্যাপ", "meaning":"উরু"},
+    {"letter":"D", "en":"dad", "correct":"ড্যাড", "pronunciation":"ড্যাড", "meaning":"বাবা"},
+    {"letter":"F", "en":"fan", "correct":"ফ্যান", "pronunciation":"ফ্যান", "meaning":"পাখা"},
+    {"letter":"N", "en":"nap", "correct":"ন্যাপ", "pronunciation":"ন্যাপ", "meaning":"ঘুম"},
+    {"letter":"V", "en":"van", "correct":"ভ্যান", "pronunciation":"ভ্যান", "meaning":"গাড়ি"},
+    {"letter":"K", "en":"kid", "correct":"কিড", "pronunciation":"কিড", "meaning":"শিশু"},
+    {"letter":"W", "en":"wag", "correct":"ওয়্যাগ", "pronunciation":"ওয়্যাগ", "meaning":"লাটকানো"},
+    {"letter":"G", "en":"gap", "correct":"গ্যাপ", "pronunciation":"গ্যাপ", "meaning":"ফাঁক"},
+    {"letter":"Y", "en":"yak", "correct":"ইয়াক", "pronunciation":"ইয়াক", "meaning":"গরু প্রজাতি"},
+    {"letter":"O", "en":"map", "correct":"ম্যাপ", "pronunciation":"ম্যাপ", "meaning":"নকশা"},
+    {"letter":"Q", "en":"cap", "correct":"ক্যাপ", "pronunciation":"ক্যাপ", "meaning":"টুপি"}
+  ],
+  "phrases": [
+    {"text": "a pan", "correct": "একটি প্যান", "pronunciation":"এ প্যান"},
+    {"text": "tan van", "correct": "ট্যান ভ্যান", "pronunciation":"ট্যান ভ্যান"},
+    {"text": "had a nap", "correct": "একটি ঘুম ছিল", "pronunciation":"হ্যাড এ ন্যাপ"},
+    {"text": "the cat ran", "correct": "বিড়ালটি দৌড়াল", "pronunciation":"দ্য ক্যাট র‍্যান"},
+    {"text": "man with a hat", "correct": "টুপি পরা মানুষ", "pronunciation":"ম্যান উইথ এ হ্যাট"},
+    {"text": "bag on the lap", "correct": "উরুর উপর ব্যাগ", "pronunciation":"ব্যাগ অন দ্য ল্যাপ"},
+    {"text": "dad had a fan", "correct": "বাবা একটি ফ্যান রেখেছিলেন", "pronunciation":"ড্যাড হ্যাড এ ফ্যান"},
+    {"text": "the kid wagged", "correct": "শিশুটি লাটকালো", "pronunciation":"দ্য কিড ওয়্যাগড"}
+  ],
+  "sentences": [
+    {"text": "The man had a nap.", "correct": "মানুষটির একটি ঘুম ছিল।", "pronunciation":"দ্য ম্যান হ্যাড এ ন্যাপ"},
+    {"text": "A cat sat on the mat.", "correct": "একটি বিড়াল মাদুরে বসেছিল।", "pronunciation":"এ ক্যাট স্যাট অন দ্য ম্যাট"},
+    {"text": "The rat ran to the pan.", "correct": "ইঁদুরটি প্যানের দিকে দৌড়াল।", "pronunciation":"দ্য র‍্যাট র‍্যান টু দ্য প্যান"},
+    {"text": "The man wore a hat.", "correct": "মানুষটি একটি টুপি পরেছিল।", "pronunciation":"দ্য ম্যান ওয়্যার এ হ্যাট"},
+    {"text": "The bag is on the lap.", "correct": "ব্যাগটি উরুর উপর আছে।", "pronunciation":"দ্য ব্যাগ ইস অন দ্য ল্যাপ"},
+    {"text": "Dad turned on the fan.", "correct": "বাবা ফ্যান চালু করলেন।", "pronunciation":"ড্যাড টার্ন্ড অন দ্য ফ্যান"},
+    {"text": "The kid took a nap.", "correct": "শিশুটি একটি ঘুম নিল।", "pronunciation":"দ্য কিড টুক এ ন্যাপ"},
+    {"text": "The van is tan.", "correct": "ভ্যানটি ট্যান রঙের।", "pronunciation":"দ্য ভ্যান ইস ট্যান"}
+  ],
+  "story": {
+    "title": "Pam and her cat",
+    "content": "Pam had a cat. The cat was tan. The cat sat on a mat. Pam had a pan. The cat saw the pan. The cat ran to the pan. Pam and her cat had fun. Pam also had a hat. She put the hat on the cat. The cat did not like the hat. The cat ran to her lap. Pam laughed and gave the cat some jam. The man and his kid came. The kid wagged his tail. Dad turned on the fan. Pam showed them the bag and the map. Everyone had fun together.",
+    "pronunciation": "প্যাম হ্যাড এ ক্যাট। দ্য ক্যাট ওয়াজ ট্যান। দ্য ক্যাট স্যাট অন এ ম্যাট। প্যাম হ্যাড এ প্যান। দ্য ক্যাট স আ দ্য প্যান। দ্য ক্যাট র‍্যান টু দ্য প্যান। প্যাম অ্যান্ড হার ক্যাট হ্যাড ফান। প্যাম অলসো হ্যাড এ হ্যাট। শি পুট দ্য হ্যাট অন দ্য ক্যাট। দ্য ক্যাট ডিড নট লাইক দ্য হ্যাট। দ্য ক্যাট র‍্যান টু হার ল্যাপ। প্যাম লাফড অ্যান্ড গেভ দ্য ক্যাট সাম জ্যাম। দ্য ম্যান অ্যান্ড হিজ কিড কেম। দ্য কিড ওয়্যাগড হিজ টেইল। ড্যাড টার্ন্ড অন দ্য ফ্যান। প্যাম শোড দেম দ্য ব্যাগ অ্যান্ড দ্য ম্যাপ। এভরিওয়ান হ্যাড ফান টুগেদার।"
+  },
+  "quiz": [
+    {"question": "Pam-এর কী ছিল?", "options": ["একটি কুকুর", "একটি বিড়াল", "একটি পাখি"], "correct": 1},
+    {"question": "বিড়ালটি কী রঙের ছিল?", "options": ["কালো", "সাদা", "ট্যান"], "correct": 2},
+    {"question": "বিড়ালটি কোথায় বসেছিল?", "options": ["চেয়ারে", "মাদুরে", "বিছানায়"], "correct": 1},
+    {"question": "Pam-এর কী ছিল?", "options": ["একটি প্যান", "একটি গাড়ি", "একটি বই"], "correct": 0},
+    {"question": "বিড়ালটি কী দেখেছিল?", "options": ["একটি ইঁদুর", "প্যানটি", "একটি খেলনা"], "correct": 1},
+    {"question": "Pam কী দিয়েছিল?", "options": ["জ্যাম", "দুধ", "রুটি"], "correct": 0},
+    {"question": "Pam-এর টুপি কে পরেছিল?", "options": ["ইঁদুর", "বিড়াল", "Pam নিজে"], "correct": 1},
+    {"question": "Dad কী চালু করলেন?", "options": ["ফ্যান", "লাইট", "টিভি"], "correct": 0},
+    {"question": "কী শিশুটি করেছিল?", "options": ["ঘুমানো", "লাটকালানো", "দৌড়ানো"], "correct": 1},
+    {"question": "Pam কার সঙ্গে মজা করছিল?", "options": ["বিড়ালের", "কুকুরের", "পাখির"], "correct": 0}
+  ]
+},
+  2: { // Level 2 - Short E
+    color: "#3498db",
+    words: [
+      {letter:"B", en:"bed", correct:"বেড", pronunciation:"বেড", meaning:"বিছানা"},
+      {letter:"R", en:"red", correct:"রেড", pronunciation:"রেড", meaning:"লাল"},
+      {letter:"H", en:"hen", correct:"হেন", pronunciation:"হেন", meaning:"মুরগি"},
+      {letter:"P", en:"pen", correct:"পেন", pronunciation:"পেন", meaning:"কলম"},
+      {letter:"N", en:"net", correct:"নেট", pronunciation:"নেট", meaning:"জাল"}
+    ],
+    phrases: [
+      {text: "ten men", correct: "দশ জন পুরুষ"},
+      {text: "red pen", correct: "লাল কলম"},
+      {text: "wet net", correct: "ভিজা জাল"}
+    ],
+    sentences: [
+      {text: "Ben fed his hen.", correct: "বেন তার মুরগিকে খাওয়াল।"},
+      {text: "The red pen is wet.", correct: "লাল কলমটি ভিজা।"}
+    ],
+    story: {
+      title: "Ted and his pet",
+      content: "Ted had a pet hen. The hen was red. Ted had a red pen. The hen sat on the bed. The bed was wet. Ted saw the wet bed. Ted got a net. The hen went in the net. Ted and his pet hen were happy."
+    },
+    quiz: [
+      {
+        question: "Ted-এর কী পোষা প্রাণী ছিল?",
+        options: ["একটি বিড়াল", "একটি মুরগি", "একটি কুকুর"],
+        correct: 1
+      },
+      {
+        question: "মুরগিটি কী রঙের ছিল?",
+        options: ["সাদা", "লাল", "কালো"],
+        correct: 1
+      },
+      {
+        question: "Ted-এর কী ছিল?",
+        options: ["একটি বই", "একটি লাল কলম", "একটি গাড়ি"],
+        correct: 1
+      },
+      {
+        question: "বিছানাটি কী অবস্থায় ছিল?",
+        options: ["পরিষ্কার", "ভিজা", "গরম"],
+        correct: 1
+      },
+      {
+        question: "Ted কী নিয়েছিল?",
+        options: ["একটি জাল", "একটি লাঠি", "একটি ব্যাগ"],
+        correct: 0
+      }
+    ]
+  },
+  3: { // Level 3 - Short I
+    color: "#2ecc71",
+    words: [
+      {letter:"K", en:"kid", correct:"কিড", pronunciation:"কিড", meaning:"বাচ্চা"},
+      {letter:"P", en:"pig", correct:"পিগ", pronunciation:"পিগ", meaning:"শূকর"},
+      {letter:"B", en:"bin", correct:"বিন", pronunciation:"বিন", meaning:"ডাস্টবিন"},
+      {letter:"L", en:"lip", correct:"লিপ", pronunciation:"লিপ", meaning:"ঠোঁট"},
+      {letter:"S", en:"sit", correct:"সিট", pronunciation:"সিট", meaning:"বসা"}
+    ],
+    phrases: [
+      {text: "a big pig", correct: "একটি বড় শূকর"},
+      {text: "hit the lid", correct: "ঢাকনাটি আঘাত কর"}
+    ],
+    sentences: [
+      {text: "The kid hid in the bin.", correct: "বাচ্চাটি ডাস্টবিনে লুকিয়েছিল।"},
+      {text: "The pig did a jig.", correct: "শূকরটি একটি নাচ করেছিল।"}
+    ],
+    story: {
+      title: "Kim and her pig",
+      content: "Kim had a big pig. The pig did a jig. Kim had a kid. The kid hid in a bin. The bin had a lid. The kid hit the lid. Kim saw the kid. Kim and her pig were big. The kid and the pig did a jig."
+    },
+    quiz: [
+      {
+        question: "Kim-এর কী ছিল?",
+        options: ["একটি বড় শূকর", "একটি ছোট কুকুর", "একটি পাখি"],
+        correct: 0
+      },
+      {
+        question: "শূকরটি কী করেছিল?",
+        options: ["ঘুমিয়েছিল", "একটি নাচ করেছিল", "খেয়েছিল"],
+        correct: 1
+      },
+      {
+        question: "বাচ্চাটি কোথায় লুকিয়েছিল?",
+        options: ["বিছানায়", "ডাস্টবিনে", "গাড়িতে"],
+        correct: 1
+      },
+      {
+        question: "ডাস্টবিনে কী ছিল?",
+        options: ["একটি ঢাকনা", "একটি খেলনা", "একটি বই"],
+        correct: 0
+      },
+      {
+        question: "বাচ্চাটি কী করেছিল?",
+        options: ["ঢাকনাটি আঘাত করেছিল", "কান্না করেছিল", "হাসেছিল"],
+        correct: 0
+      }
+    ]
+  },
+  4: { // Level 4 - Short O
+    color: "#f39c12",
+    words: [
+      {letter:"D", en:"dog", correct:"ডগ", pronunciation:"ডগ", meaning:"কুকুর"},
+      {letter:"F", en:"fog", correct:"ফগ", pronunciation:"ফগ", meaning:"কুয়াশা"},
+      {letter:"M", en:"mop", correct:"মপ", pronunciation:"মপ", meaning:"মোপ"},
+      {letter:"P", en:"pot", correct:"পট", pronunciation:"পট", meaning:"পাত্র"},
+      {letter:"H", en:"hot", correct:"হট", pronunciation:"হট", meaning:"গরম"}
+    ],
+    phrases: [
+      {text: "a hot pot", correct: "একটি গরম পাত্র"},
+      {text: "jog with dog", correct: "কুকুরের সাথে জগিং কর"}
+    ],
+    sentences: [
+      {text: "The dog sat in the fog.", correct: "কুকুরটি কুয়াশায় বসেছিল।"},
+      {text: "Pop the top of the pot.", correct: "পাত্রের ঢাকনাটি খোল।"}
+    ],
+    story: {
+      title: "Tom and his dog",
+      content: "Tom had a dog. The dog sat in the fog. Tom had a pot. The pot was hot. Tom saw the hot pot. Tom got a mop. The dog saw the mop. The dog did a jog. Tom and his dog were not in the fog."
+    },
+    quiz: [
+      {
+        question: "Tom-এর কী ছিল?",
+        options: ["একটি কুকুর", "একটি বিড়াল", "একটি মুরগি"],
+        correct: 0
+      },
+      {
+        question: "কুকুরটি কোথায় বসেছিল?",
+        options: ["কুয়াশায়", "বিছানায়", "গাড়িতে"],
+        correct: 0
+      },
+      {
+        question: "Tom-এর কী ছিল?",
+        options: ["একটি পাত্র", "একটি বই", "একটি টেবিল"],
+        correct: 0
+      },
+      {
+        question: "পাত্রটি কী অবস্থায় ছিল?",
+        options: ["গরম", "ঠাণ্ডা", "ভাঙা"],
+        correct: 0
+      },
+      {
+        question: "Tom কী নিয়েছিল?",
+        options: ["একটি মোপ", "একটি লাঠি", "একটি ব্যাগ"],
+        correct: 0
+      }
+    ]
+  },
+  5: { // Level 5 - Short U
+    color: "#9b59b6",
+    words: [
+      {letter:"C", en:"cub", correct:"কাব", pronunciation:"কাব", meaning:"শাবক"},
+      {letter:"B", en:"bug", correct:"বাগ", pronunciation:"বাগ", meaning:"পোকা"},
+      {letter:"H", en:"hug", correct:"হাগ", pronunciation:"হাগ", meaning:"আলিঙ্গন"},
+      {letter:"S", en:"sun", correct:"সান", pronunciation:"সান", meaning:"সূর্য"},
+      {letter:"R", en:"run", correct:"রান", pronunciation:"রান", meaning:"দৌড়ানো"}
+    ],
+    phrases: [
+      {text: "hug the cub", correct: "শাবকটিকে আলিঙ্গন কর"},
+      {text: "run in the sun", correct: "সূর্যের আলোতে দৌড়াও"}
+    ],
+    sentences: [
+      {text: "The bug is in the jug.", correct: "পোকাটি জগে আছে।"},
+      {text: "Run in the sun.", correct: "সূর্যের আলোতে দৌড়াও।"}
+    ],
+    story: {
+      title: "Sun and the cub",
+      content: "The sun was up. A cub was in the sun. The cub saw a bug. The bug was in a jug. The cub ran to the jug. The cub got a hug. The bug was not in the jug. The cub and the bug had fun in the sun."
+    },
+    quiz: [
+      {
+        question: "কী উপরে ছিল?",
+        options: ["চাঁদ", "সূর্য", "তারা"],
+        correct: 1
+      },
+      {
+        question: "শাবকটি কোথায় ছিল?",
+        options: ["সূর্যের আলোতে", "বাড়িতে", "জলে"],
+        correct: 0
+      },
+      {
+        question: "শাবকটি কী দেখেছিল?",
+        options: ["একটি পোকা", "একটি গাছ", "একটি নদী"],
+        correct: 0
+      },
+      {
+        question: "পোকাটি কোথায় ছিল?",
+        options: ["একটি জগে", "একটি গর্তে", "একটি ফুলে"],
+        correct: 0
+      },
+      {
+        question: "শাবকটি কী করেছিল?",
+        options: ["জগের দিকে দৌড়েছিল", "ঘুমিয়েছিল", "খেয়েছিল"],
+        correct: 0
+      }
+    ]
+  },
+  6: { // Level 6 - Word Family (-ack, -ad, -ag)
+    color: "#1abc9c",
+    words: [
+      {letter:"B", en:"back", correct:"ব্যাক", pronunciation:"ব্যাক", meaning:"পিঠ"},
+      {letter:"S", en:"sad", correct:"স্যাড", pronunciation:"স্যাড", meaning:"দুঃখিত"},
+      {letter:"B", en:"bag", correct:"ব্যাগ", pronunciation:"ব্যাগ", meaning:"ব্যাগ"},
+      {letter:"S", en:"sack", correct:"স্যাক", pronunciation:"স্যাক", meaning:"বস্তা"},
+      {letter:"M", en:"mad", correct:"ম্যাড", pronunciation:"ম্যাড", meaning:"রাগান্বিত"}
+    ],
+    phrases: [
+      {text: "black bag", correct: "কালো ব্যাগ"},
+      {text: "glad dad", correct: "খুশি বাবা"},
+      {text: "back pack", correct: "ব্যাকপ্যাক"}
+    ],
+    sentences: [
+      {text: "Dad had a black bag.", correct: "বাবা একটি কালো ব্যাগ রাখেন।"},
+      {text: "The sack is in the back.", correct: "বস্তাটি পিছনে আছে।"}
+    ],
+    story: {
+      title: "Jack's backpack",
+      content: "Jack had a backpack. The bag was black. Jack had a snack in his sack. A tack was in the sack. Oh no! The tack made a hole in the sack. Jack had to fix the sack. Now the sack is back in Jack's backpack."
+    },
+    quiz: [
+      {
+        question: "Jack-এর কী ছিল?",
+        options: ["একটি ব্যাকপ্যাক", "একটি গাড়ি", "একটি বই"],
+        correct: 0
+      },
+      {
+        question: "ব্যাগটি কী রঙের ছিল?",
+        options: ["লাল", "সবুজ", "কালো"],
+        correct: 2
+      },
+      {
+        question: "Jack-এর বস্তায় কী ছিল?",
+        options: ["একটি খাবার", "একটি বই", "একটি বল"],
+        correct: 0
+      },
+      {
+        question: "বস্তায় কী ছিল?",
+        options: ["একটি ট্যাক", "একটি কলম", "একটি চাবি"],
+        correct: 0
+      },
+      {
+        question: "ট্যাকটি কী করেছিল?",
+        options: ["বস্তায় একটি ছিদ্র করেছিল", "বস্তা ফেটে দিয়েছিল", "বস্তা হারিয়ে গিয়েছিল"],
+        correct: 0
+      }
+    ]
+  },
+  7: { // Level 7 - Word Family (-ill, -in, -ip)
+    color: "#d35400",
+    words: [
+      {letter:"B", en:"bill", correct:"বিল", pronunciation:"বিল", meaning:"বিল"},
+      {letter:"P", en:"pin", correct:"পিন", pronunciation:"পিন", meaning:"পিন"},
+      {letter:"L", en:"lip", correct:"লিপ", pronunciation:"লিপ", meaning:"ঠোঁট"},
+      {letter:"W", en:"will", correct:"উইল", pronunciation:"উইল", meaning:"ইচ্ছা"},
+      {letter:"S", en:"sip", correct:"সিপ", pronunciation:"সিপ", meaning:"চুমুক"}
+    ],
+    phrases: [
+      {text: "hill will", correct: "পাহাড়ের ইচ্ছা"},
+      {text: "thin pin", correct: "চিকন পিন"},
+      {text: "hip lip", correct: "নিতম্ব ঠোঁট"}
+    ],
+    sentences: [
+      {text: "Bill will fill the bin.", correct: "বিল বিনটি পূরণ করবে।"},
+      {text: "The pin is thin.", correct: "পিনটি চিকন।"}
+    ],
+    story: {
+      title: "Bill and the hill",
+      content: "Bill had a will. He will go up the hill. The hill is still. Bill had a pin. The pin is thin. Bill had a pill. The pill is on the sill. Bill took the pill. Now Bill is on the hill."
+    },
+    quiz: [
+      {
+        question: "Bill-এর কী ছিল?",
+        options: ["একটি ইচ্ছা", "একটি গাড়ি", "একটি ঘর"],
+        correct: 0
+      },
+      {
+        question: "Bill কোথায় যাবে?",
+        options: ["পাহাড়ে", "নদীতে", "বাজারে"],
+        correct: 0
+      },
+      {
+        question: "পিনটি কেমন ছিল?",
+        options: ["চিকন", "মোটা", "লম্বা"],
+        correct: 0
+      },
+      {
+        question: "গোলিটি কোথায় ছিল?",
+        options: ["সিলে", "মেঝেতে", "টেবিলে"],
+        correct: 0
+      },
+      {
+        question: "Bill কী করেছিল?",
+        options: ["গোলিটি খেয়েছিল", "গোলিটি ফেলে দিয়েছিল", "গোলিটি ভেঙে দিয়েছিল"],
+        correct: 0
+      }
+    ]
+  },
+  8: { // Level 8 - Word Family (-ock, -op, -ot)
+    color: "#c0392b",
+    words: [
+      {letter:"S", en:"sock", correct:"সক", pronunciation:"সক", meaning:"মোজা"},
+      {letter:"H", en:"hop", correct:"হপ", pronunciation:"হপ", meaning:"লাফানো"},
+      {letter:"P", en:"pot", correct:"পট", pronunciation:"পট", meaning:"পাত্র"},
+      {letter:"R", en:"rock", correct:"রক", pronunciation:"রক", meaning:"পাথর"},
+      {letter:"T", en:"top", correct:"টপ", pronunciation:"টপ", meaning:"শীর্ষ"}
+    ],
+    phrases: [
+      {text: "clock stop", correct: "ঘড়ি থামো"},
+      {text: "hot pot", correct: "গরম পাত্র"},
+      {text: "block top", correct: "ব্লকের শীর্ষ"}
+    ],
+    sentences: [
+      {text: "The sock is on the rock.", correct: "মোজাটি পাথরের উপর আছে।"},
+      {text: "Stop at the top.", correct: "শীর্ষে থামো।"}
+    ],
+    story: {
+      title: "The sock on the rock",
+      content: "A sock was on a rock. The rock was by a dock. A frog did a hop. Hop, hop, hop! The frog saw the sock. The frog got a shock. The sock was not a rock. The frog did a big hop. Now the sock is in the pot."
+    },
+    quiz: [
+      {
+        question: "মোজাটি কোথায় ছিল?",
+        options: ["একটি পাথরের উপর", "বিছানায়", "টেবিলে"],
+        correct: 0
+      },
+      {
+        question: "পাথরটি কোথায় ছিল?",
+        options: ["ডকের কাছে", "বাড়ির সামনে", "বাগানে"],
+        correct: 0
+      },
+      {
+        question: "বেঙটি কী করেছিল?",
+        options: ["লাফিয়েছিল", "দৌড়েছিল", "সাঁতার কেটেছিল"],
+        correct: 0
+      },
+      {
+        question: "বেঙটি কী দেখেছিল?",
+        options: ["মোজাটি", "একটি মাছ", "একটি পাখি"],
+        correct: 0
+      },
+      {
+        question: "মোজাটি এখন কোথায়?",
+        options: ["পাত্রে", "জলে", "মাটিতে"],
+        correct: 0
+      }
+    ]
+  },
+  9: { // Level 9 - Word Family (-ake, -ame, -ate)
+    color: "#8e44ad",
+    words: [
+      {letter:"C", en:"cake", correct:"কেক", pronunciation:"কেক", meaning:"পিষ্টক"},
+      {letter:"G", en:"game", correct:"গেম", pronunciation:"গেম", meaning:"খেলা"},
+      {letter:"L", en:"late", correct:"লেট", pronunciation:"লেট", meaning:"বিলম্বিত"},
+      {letter:"N", en:"name", correct:"নেম", pronunciation:"নেম", meaning:"নাম"},
+      {letter:"G", en:"gate", correct:"গেট", pronunciation:"গেট", meaning:"গেট"}
+    ],
+    phrases: [
+      {text: "bake cake", correct: "কেক বেক করো"},
+      {text: "same name", correct: "একই নাম"},
+      {text: "great date", correct: "দারুণ তারিখ"}
+    ],
+    sentences: [
+      {text: "Kate will bake a cake.", correct: "কেট একটি কেক বেক করবে।"},
+      {text: "Do not be late for the game.", correct: "খেলার জন্য দেরি করো না।"}
+    ],
+    story: {
+      title: "Kate's late date",
+      content: "Kate had a date. The date was at the gate. Kate will bake a cake. The cake will be great. But Kate was late. The cake was on the plate. Kate ran to the gate. The date was not late. Kate and her date ate the cake. The cake was great!"
+    },
+    quiz: [
+      {
+        question: "Kate-এর কী ছিল?",
+        options: ["একটি তারিখ", "একটি বই", "একটি গাড়ি"],
+        correct: 0
+      },
+      {
+        question: "তারিখটি কোথায় ছিল?",
+        options: ["গেটে", "বাড়িতে", "পার্কে"],
+        correct: 0
+      },
+      {
+        question: "Kate কী বেক করবে?",
+        options: ["একটি কেক", "একটি পাই", "রুটি"],
+        correct: 0
+      },
+      {
+        question: "কেট কেমন ছিল?",
+        options: ["দেরি", "তাৎক্ষণিক", "খুশি"],
+        correct: 0
+      },
+      {
+        question: "কেকটি কোথায় ছিল?",
+        options: ["প্লেটে", "টেবিলে", "চুলায়"],
+        correct: 0
+      }
+    ]
+  },
+  10: { // Level 10 - Word Family (-ight, -ing, -ink)
+    color: "#16a085",
+    words: [
+      {letter:"L", en:"light", correct:"লাইট", pronunciation:"লাইট", meaning:"আলো"},
+      {letter:"S", en:"sing", correct:"সিং", pronunciation:"সিং", meaning:"গান গাওয়া"},
+      {letter:"P", en:"pink", correct:"পিঙ্ক", pronunciation:"পিঙ্ক", meaning:"গোলাপী"},
+      {letter:"N", en:"night", correct:"নাইট", pronunciation:"নাইট", meaning:"রাত্রি"},
+      {letter:"R", en:"ring", correct:"রিং", pronunciation:"রিং", meaning:"আংটি"}
+    ],
+    phrases: [
+      {text: "bright light", correct: "উজ্জ্বল আলো"},
+      {text: "king's ring", correct: "রাজার আংটি"},
+      {text: "sink drink", correct: "সিংক পানীয়"}
+    ],
+    sentences: [
+      {text: "The king will sing at night.", correct: "রাজা রাতে গান গাইবেন।"},
+      {text: "The pink ring is bright.", correct: "গোলাপী আংটিটি উজ্জ্বল।"}
+    ],
+    story: {
+      title: "The king's ring",
+      content: "The king had a ring. The ring was pink. The ring was bright in the light. The king will sing a song. The song is about the ring. The king sang at night. The ring was a sight. The king put the ring in a box. The box was by the sink."
+    },
+    quiz: [
+      {
+        question: "রাজার কী ছিল?",
+        options: ["একটি আংটি", "একটি মুকুট", "একটি তলোয়ার"],
+        correct: 0
+      },
+      {
+        question: "আংটিটি কী রঙের ছিল?",
+        options: ["গোলাপী", "সোনালী", "রূপালী"],
+        correct: 0
+      },
+      {
+        question: "রাজা কী করবেন?",
+        options: ["একটি গান গাইবেন", "নাচবেন", "ঘুমাবেন"],
+        correct: 0
+      },
+      {
+        question: "রাজা কখন গান গাইতেন?",
+        options: ["রাতে", "সকালে", "দুপুরে"],
+        correct: 0
+      },
+      {
+        question: "আংটিটি কোথায় রাখা হয়েছিল?",
+        options: ["একটি বাক্সে", "একটি থলিতে", "একটি ড্রয়ারে"],
+        correct: 0
+      }
+    ]
+  }
+};
+
+// ===== গেম ভ্যারিয়েবল =====
+let currentLevel = 1;
+let currentStage = 1; // 1: Words, 2: Phrases, 3: Sentences, 4: Story, 5: Quiz
+let currentWordIndex = 0;
+let score = 0;
+let quizScore = 0;
+let quizAnswers = [];
+
+// ===== DOM এলিমেন্ট =====
+const levelSelector = document.getElementById("levelSelector");
+const gameContent = document.getElementById("gameContent");
+const progressBar = document.getElementById("progressBar");
+const scoreValue = document.getElementById("scoreValue");
+const totalWords = document.getElementById("totalWords");
+const prevBtn = document.getElementById("prevBtn");
+const nextBtn = document.getElementById("nextBtn");
+
+// ===== গেম শুরু =====
+loadLevel(currentLevel);
+
+// ===== লেভেল সিলেক্টর ইভেন্ট =====
+levelSelector.addEventListener("click", (e) => {
+  if (e.target.classList.contains("level-btn")) {
+    const level = parseInt(e.target.getAttribute("data-level"));
+    selectLevel(level);
+  }
+});
+
+// ===== লেভেল নির্বাচন =====
+function selectLevel(level) {
+  currentLevel = level;
+  currentStage = 1;
+  currentWordIndex = 0;
+  score = 0;
+  
+  // Update active level button
+  document.querySelectorAll(".level-btn").forEach(btn => {
+    btn.classList.remove("active-level");
+  });
+  document.querySelector(`.level-btn[data-level="${level}"]`).classList.add("active-level");
+  
+  loadLevel(level);
+}
+
+// ===== লেভেল লোড =====
+function loadLevel(level) {
+  const levelData = gameData[level];
+  
+  // Update score display
+  scoreValue.textContent = score;
+  totalWords.textContent = levelData.words.length;
+  
+  // Load current stage
+  loadStage();
+  
+  // Update navigation buttons
+  updateNavigation();
+}
+
+// ===== স্টেজ লোড =====
+function loadStage() {
+  const levelData = gameData[currentLevel];
+  
+  switch(currentStage) {
+    case 1: // Words
+      loadWords();
+      break;
+    case 2: // Phrases
+      loadPhrases();
+      break;
+    case 3: // Sentences
+      loadSentences();
+      break;
+    case 4: // Story
+      loadStory();
+      break;
+    case 5: // Quiz
+      loadQuiz();
+      break;
+  }
+  
+  // Update progress
+  updateProgress();
+}
+
+// ===== শব্দ লোড =====
+function loadWords() {
+  const levelData = gameData[currentLevel];
+  
+  if (currentWordIndex >= levelData.words.length) {
+    // All words completed, move to next stage
+    currentStage++;
+    loadStage();
+    return;
+  }
+  
+  const word = levelData.words[currentWordIndex];
+  
+  gameContent.innerHTML = `
+    <div class="word" id="word">
+      <span class="letter" style="color:${levelData.color}">${word.letter}</span><span class="fix">${word.en.substring(1)}</span>
+    </div>
+    
+    <div class="slot" id="slot">এখানে উত্তর রাখো</div>
+    
+    <div id="message"></div>
+    
+    <div class="bubble-container" id="bubbles"></div>
+  `;
+  
+  // Load bubbles
+  loadBubbles();
+  
+  // Update progress
+  updateProgress();
+}
+
+// ===== বুদবুদ লোড =====
+function loadBubbles() {
+  const levelData = gameData[currentLevel];
+  const bubblesElement = document.getElementById("bubbles");
+  bubblesElement.innerHTML = "";
+  
+  // এলোমেলো উত্তর তৈরি
+  const shuffledWords = [...levelData.words].sort(() => Math.random() - 0.5);
+  
+  // বিভিন্ন সাইজের ক্লাস
+  const sizes = ['size-small', 'size-medium', 'size-large', 'size-xlarge'];
+  
+  shuffledWords.forEach((w, index) => {
+    const bubble = document.createElement("div");
+    const sizeClass = sizes[index % sizes.length];
+    
+    bubble.className = `bubble ${sizeClass}`;
+    bubble.innerHTML = `<div class="bubble-text">${w.correct}</div>`;
+    
+    bubble.onclick = () => {
+      // বুদবুদ বিস্ফোরিত হওয়ার এনিমেশন
+      bubble.classList.add("burst");
+      
+      // বিস্ফোরণের পর উত্তর চেক
+      setTimeout(() => {
+        checkAnswer(w.correct);
+      }, 300);
+    };
+    
+    bubblesElement.appendChild(bubble);
+  });
+}
+
+// ===== উত্তর চেক =====
+function checkAnswer(choice) {
+  const levelData = gameData[currentLevel];
+  const word = levelData.words[currentWordIndex];
+  const slotElement = document.getElementById("slot");
+  const messageElement = document.getElementById("message");
+  
+  // সঠিক উত্তর
+  if(choice === word.correct){
+    slotElement.innerHTML = "✅ " + choice;
+    slotElement.className = "slot correct";
+    messageElement.innerHTML = `সঠিক উত্তর!<br><small>উচ্চারণ: ${word.pronunciation}, অর্থ: ${word.meaning}</small>`;
+    messageElement.style.color = "#2ecc71";
+    
+    // পালস এনিমেশন
+    slotElement.classList.add("pulse");
+    setTimeout(() => {
+      slotElement.classList.remove("pulse");
+    }, 500);
+    
+    score++;
+    currentWordIndex++;
+    scoreValue.textContent = score;
+    
+    setTimeout(() => {
+      loadWords();
+    }, 1500);
+  } 
+  // ভুল উত্তর
+  else {
+    slotElement.innerHTML = "❌ " + choice;
+    slotElement.className = "slot wrong";
+    messageElement.innerHTML = `ভুল উত্তর!<br><small>সঠিক উত্তর: ${word.correct}</small>`;
+    messageElement.style.color = "#e74c3c";
+    
+    // শেক এনিমেশন
+    slotElement.classList.add("shake");
+    setTimeout(() => {
+      slotElement.classList.remove("shake");
+    }, 500);
+    
+    // ভুল হলে প্রথম থেকে শুরু
+    currentWordIndex = 0;
+    score = 0;
+    scoreValue.textContent = score;
+    
+    setTimeout(() => {
+      loadWords();
+    }, 1500);
+  }
+}
+
+// ===== বাক্যাংশ লোড =====
+function loadPhrases() {
+  const levelData = gameData[currentLevel];
+  
+  gameContent.innerHTML = `
+    <h2>বাক্যাংশ শেখা</h2>
+    <div class="word" style="font-size: 2.5rem; min-height: 120px; display: flex; flex-direction: column; gap: 15px;">
+      ${levelData.phrases.map(phrase => `
+        <div style="margin: 10px 0;">
+          <div style="font-size: 1.8rem; color: #2c3e50;">${phrase.text}</div>
+          <div style="font-size: 1.4rem; color: #7f8c8d;">${phrase.correct}</div>
+        </div>
+      `).join('')}
+    </div>
+    <div id="message" style="margin-top: 20px;">
+      বাক্যাংশগুলি পড়ুন এবং উচ্চারণ করুন
+    </div>
+  `;
+}
+
+// ===== বাক্য লোড =====
+function loadSentences() {
+  const levelData = gameData[currentLevel];
+  
+  gameContent.innerHTML = `
+    <h2>বাক্য তৈরি করা</h2>
+    <div class="word" style="font-size: 2rem; min-height: 120px; display: flex; flex-direction: column; gap: 20px;">
+      ${levelData.sentences.map(sentence => `
+        <div style="margin: 10px 0;">
+          <div style="font-size: 1.6rem; color: #2c3e50;">${sentence.text}</div>
+          <div style="font-size: 1.3rem; color: #7f8c8d;">${sentence.correct}</div>
+        </div>
+      `).join('')}
+    </div>
+    <div id="message" style="margin-top: 20px;">
+      বাক্যগুলি পড়ুন এবং বুঝুন
+    </div>
+  `;
+}
+
+// ===== গল্প লোড =====
+function loadStory() {
+  const levelData = gameData[currentLevel];
+  
+  gameContent.innerHTML = `
+    <div class="story-container">
+      <h2 class="story-title">${levelData.story.title}</h2>
+      <div class="story-content">
+        ${levelData.story.content}
+      </div>
+    </div>
+    <div id="message" style="margin-top: 20px;">
+      গল্পটি পড়ুন এবং বুঝুন
+    </div>
+  `;
+}
+
+// ===== কুইজ লোড =====
+function loadQuiz() {
+  const levelData = gameData[currentLevel];
+  quizScore = 0;
+  quizAnswers = [];
+  
+  gameContent.innerHTML = `
+    <div class="quiz-container">
+      <h2 class="quiz-title">বোধগম্যতা কুইজ</h2>
+      <div class="quiz-questions" id="quizQuestions">
+        ${levelData.quiz.map((q, index) => `
+          <div class="quiz-question" data-index="${index}">
+            <h3>${index + 1}. ${q.question}</h3>
+            <div class="quiz-options">
+              ${q.options.map((option, optIndex) => `
+                <div class="quiz-option" data-question="${index}" data-option="${optIndex}">
+                  ${option}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+    <div id="quizResult" style="display: none; margin-top: 20px;"></div>
+  `;
+  
+  // Add event listeners to quiz options
+  document.querySelectorAll('.quiz-option').forEach(option => {
+    option.addEventListener('click', handleQuizAnswer);
+  });
+}
+
+// ===== কুইজ উত্তর হ্যান্ডলার =====
+function handleQuizAnswer(e) {
+  const questionIndex = parseInt(e.target.getAttribute('data-question'));
+  const optionIndex = parseInt(e.target.getAttribute('data-option'));
+  const levelData = gameData[currentLevel];
+  const question = levelData.quiz[questionIndex];
+  
+  // Disable all options for this question
+  document.querySelectorAll(`.quiz-option[data-question="${questionIndex}"]`).forEach(opt => {
+    opt.style.pointerEvents = 'none';
+  });
+  
+  // Check if answer is correct
+  if (optionIndex === question.correct) {
+    e.target.classList.add('correct');
+    quizScore++;
+  } else {
+    e.target.classList.add('wrong');
+    // Highlight correct answer
+    document.querySelector(`.quiz-option[data-question="${questionIndex}"][data-option="${question.correct}"]`).classList.add('correct');
+  }
+  
+  // Store answer
+  quizAnswers[questionIndex] = optionIndex;
+  
+  // Check if all questions are answered
+  if (quizAnswers.filter(a => a !== undefined).length === levelData.quiz.length) {
+    showQuizResult();
+  }
+}
+
+// ===== কুইজ ফলাফল দেখান =====
+function showQuizResult() {
+  const levelData = gameData[currentLevel];
+  const quizResult = document.getElementById('quizResult');
+  
+  quizResult.style.display = 'block';
+  quizResult.innerHTML = `
+    <div style="font-size: 1.5rem; font-weight: bold; margin-bottom: 15px;">
+      কুইজ ফলাফল: ${quizScore}/${levelData.quiz.length}
+    </div>
+    <div style="font-size: 1.2rem;">
+      ${quizScore === levelData.quiz.length ? 
+        '🎉 অসাধারণ! আপনি সব প্রশ্নের সঠিক উত্তর দিয়েছেন!' : 
+        'ভালো চেষ্টা! আরও অনুশীলন করুন।'
+      }
+    </div>
+  `;
+  
+  // Update next button
+  nextBtn.textContent = "পরবর্তী লেভেল";
+  nextBtn.classList.remove("next-btn");
+  nextBtn.classList.add("complete-btn");
+}
+
+// ===== নেভিগেশন আপডেট =====
+function updateNavigation() {
+  // Show/hide previous button
+  if (currentStage > 1) {
+    prevBtn.style.display = "block";
+  } else {
+    prevBtn.style.display = "none";
+  }
+  
+  // Show/hide next button
+  if (currentStage < 5) {
+    nextBtn.style.display = "block";
+    nextBtn.textContent = "পরবর্তী";
+    nextBtn.classList.remove("complete-btn");
+    nextBtn.classList.add("next-btn");
+  } else {
+    nextBtn.style.display = "block";
+    // If it's the last stage of the last level, show completion message
+    if (currentLevel === 10) {
+      nextBtn.textContent = "গেম সম্পূর্ণ";
+      nextBtn.classList.remove("next-btn");
+      nextBtn.classList.add("complete-btn");
+    }
+  }
+}
+
+// ===== প্রোগ্রেস আপডেট =====
+function updateProgress() {
+  const levelData = gameData[currentLevel];
+  let progress = 0;
+  
+  switch(currentStage) {
+    case 1: // Words
+      progress = ((currentWordIndex) / levelData.words.length) * 20;
+      break;
+    case 2: // Phrases
+      progress = 20 + 20;
+      break;
+    case 3: // Sentences
+      progress = 40 + 20;
+      break;
+    case 4: // Story
+      progress = 60 + 20;
+      break;
+    case 5: // Quiz
+      progress = 80 + 20;
+      break;
+  }
+  
+  progressBar.style.width = `${progress}%`;
+}
+
+// ===== নেভিগেশন বাটন ইভেন্ট =====
+prevBtn.addEventListener("click", () => {
+  if (currentStage > 1) {
+    currentStage--;
+    loadStage();
+  }
+});
+
+nextBtn.addEventListener("click", () => {
+  if (currentStage < 5) {
+    currentStage++;
+    loadStage();
+  } else if (currentLevel < 10) {
+    // Move to next level
+    currentLevel++;
+    currentStage = 1;
+    currentWordIndex = 0;
+    score = 0;
+    loadLevel(currentLevel);
+  } else {
+    // Game completed
+    gameContent.innerHTML = `
+      <div style="font-size: 2rem; color: #2ecc71; margin: 30px 0;">
+        🎉 অভিনন্দন! আপনি সমস্ত লেভেল সম্পূর্ণ করেছেন!
+      </div>
+      <div style="font-size: 1.5rem; margin-bottom: 20px;">
+        আপনি একজন পড়ার বিশেষজ্ঞ হয়ে উঠেছেন!
+      </div>
+      <button class="nav-btn complete-btn" onclick="selectLevel(1)">
+        আবার শুরু করুন
+      </button>
+    `;
+    nextBtn.style.display = "none";
+    prevBtn.style.display = "none";
+  }
+});
+</script>
+</body>
+</html>
